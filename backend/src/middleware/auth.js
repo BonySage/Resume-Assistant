@@ -16,10 +16,16 @@ export function signToken(user) {
   return jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: SESSION_TTL });
 }
 
+const crossSite = config.cookieSameSite === 'none';
+
 export const COOKIE_OPTIONS = {
   httpOnly: true,
-  sameSite: 'lax',
-  secure: config.cookieSecure,
+  sameSite: config.cookieSameSite,
+  // Browsers reject SameSite=None cookies that aren't Secure.
+  secure: config.cookieSecure || crossSite,
+  // Cross-site: a partitioned (CHIPS) cookie keeps working in browsers that
+  // block ordinary third-party cookies.
+  ...(crossSite && { partitioned: true }),
   maxAge: SESSION_TTL_MS,
 };
 

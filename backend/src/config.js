@@ -20,6 +20,10 @@ export const config = {
   jwtSecret: env.JWT_SECRET || (isProduction ? '' : DEV_JWT_SECRET),
   // Session cookie is HTTPS-only in production (NFR-2.2).
   cookieSecure: isProduction,
+  // 'none' when the frontend is on another site (e.g. GitHub Pages calling an
+  // API on Render): the browser only sends the cookie cross-site with
+  // SameSite=None; Secure. Default 'lax' for same-origin deploys.
+  cookieSameSite: (env.COOKIE_SAMESITE || 'lax').toLowerCase(),
   anthropicApiKey: env.ANTHROPIC_API_KEY || '',
   anthropicModel: env.ANTHROPIC_MODEL || 'claude-sonnet-5',
   // Resume and job-posting parsing is plain extraction, so a faster, cheaper

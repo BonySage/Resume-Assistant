@@ -18,6 +18,15 @@ export function createApp() {
   if (!config.isTest) app.use(requestLogger);
   // NFR-2.2: HTTPS/TLS terminates in front of this in production.
   app.use(cors({ origin: config.clientOrigins, credentials: true }));
+  // With a cross-site (SameSite=None) cookie, browsers attach it to requests
+  // from any site, so reject state-changing requests from unknown origins.
+  app.use('/api', (req, res, next) => {
+    const origin = req.get('origin');
+    if (!origin || ['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+    const self = `${req.protocol}://${req.get('host')}`;
+    if (origin === self || config.clientOrigins.includes(origin)) return next();
+    res.status(403).json({ error: 'Request origin not allowed.', code: 'BAD_ORIGIN' });
+  });
   app.use(cookieParser());
   app.use(express.json({ limit: config.jsonLimit }));
 

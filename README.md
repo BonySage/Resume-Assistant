@@ -144,13 +144,21 @@ The full requirements are in [docs/Software Requirement Specification.pdf](docs/
 
 ## Deployment
 
-The app deploys to [Render](https://render.com) as one service: the backend Docker image builds the frontend and Express serves it, so the frontend and API share one origin and the login cookie works. [render.yaml](render.yaml) describes the web service and a Postgres database (both free tier).
+The frontend is on **GitHub Pages** and the API + Postgres are on **[Render](https://render.com)**.
 
-1. In Render, choose **New → Blueprint** and connect this GitHub repo (pick the branch to deploy).
-2. Enter `ANTHROPIC_API_KEY` and `TEAM_PASSWORD` (the shared login for `team@resumeassistant.app`) when prompted. `JWT_SECRET` is generated and `DATABASE_URL` is wired up automatically.
-3. Wait for the build. Migrations run on start, and the app is live at `https://resume-assistant-XXXX.onrender.com`.
+**Backend (Render).** [render.yaml](render.yaml) describes the web service and a Postgres database (both free tier).
 
-Free-tier notes: the service sleeps after 15 minutes idle (the first request then takes ~1 minute), and the free database expires after 30 days.
+1. In Render, choose **New → Blueprint**, connect this repo and pick the branch to deploy.
+2. Enter `ANTHROPIC_API_KEY` and `TEAM_PASSWORD` (the shared login for `team@resumeassistant.app`) when prompted. `JWT_SECRET` is generated, `DATABASE_URL` is wired up, and `CLIENT_ORIGIN` / `COOKIE_SAMESITE=none` let the Pages site log in cross-site.
+3. Note the service URL, e.g. `https://resume-assistant-xxxx.onrender.com`.
+
+**Frontend (GitHub Pages).** Pushing to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+
+1. In GitHub, **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables**: add `API_BASE_URL` = the Render URL + `/api`.
+3. Push to `main` (or run the workflow manually). The site is at `https://bonysage.github.io/Resume-Assistant/`.
+
+Free-tier notes: the Render service sleeps after 15 minutes idle (the first request then takes ~1 minute), and the free database expires after 30 days. The login cookie is a cross-site, partitioned cookie; a browser that blocks all third-party cookies may not keep you logged in.
 
 ## Team
 
