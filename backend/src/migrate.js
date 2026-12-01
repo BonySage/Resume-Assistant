@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import bcrypt from 'bcryptjs';
 import { config } from './config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,7 +50,23 @@ async function main() {
   }
 
   console.log('Migrations up to date.');
+  await seedTeamAccount();
   await pool.end();
+}
+
+// Shared team/demo login. When TEAM_EMAIL and TEAM_PASSWORD are set, make sure
+// that account exists with that password (re-created if someone deleted it).
+async function seedTeamAccount() {
+  const email = process.env.TEAM_EMAIL?.trim().toLowerCase();
+  const password = process.env.TEAM_PASSWORD;
+  if (!email || !password) return;
+  const hash = await bcrypt.hash(password, 10);
+  await pool.query(
+    `INSERT INTO users (email, password_hash) VALUES ($1, $2)
+     ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+    [email, hash]
+  );
+  console.log(`Team account ready: ${email}`);
 }
 
 main().catch((err) => {

@@ -1,0 +1,34 @@
+# Render Blueprint: one web service (API + built frontend) and a Postgres database.
+# Deploy: Render dashboard → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: resume-assistant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: resume-assistant-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false # entered in the dashboard when the Blueprint is created
+      - key: TEAM_EMAIL
+        value: team@resumeassistant.app
+      - key: TEAM_PASSWORD
+        sync: false # shared team login password, entered in the dashboard
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-5-5
+      - key: ANTHROPIC_PARSE_MODEL
+        value: claude-haiku-5-5
+
+databases:
+  - name: resume-assistant-db
+    plan: free
+    databaseName: resume_assistant

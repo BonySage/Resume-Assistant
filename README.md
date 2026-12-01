@@ -144,7 +144,13 @@ The full requirements are in [docs/Software Requirement Specification.pdf](docs/
 
 ## Deployment
 
-Pushing to `main` builds the frontend and publishes it to GitHub Pages ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). Before that deploy can talk to a real API, the backend has to be hosted somewhere and `VITE_API_BASE_URL` in the workflow set to its URL.
+The app deploys to [Render](https://render.com) as one service: the backend Docker image builds the frontend and Express serves it, so the frontend and API share one origin and the login cookie works. [render.yaml](render.yaml) describes the web service and a Postgres database (both free tier).
+
+1. In Render, choose **New → Blueprint** and connect this GitHub repo (pick the branch to deploy).
+2. Enter `ANTHROPIC_API_KEY` and `TEAM_PASSWORD` (the shared login for `team@resumeassistant.app`) when prompted. `JWT_SECRET` is generated and `DATABASE_URL` is wired up automatically.
+3. Wait for the build. Migrations run on start, and the app is live at `https://resume-assistant-XXXX.onrender.com`.
+
+Free-tier notes: the service sleeps after 15 minutes idle (the first request then takes ~1 minute), and the free database expires after 30 days.
 
 ## Team
 

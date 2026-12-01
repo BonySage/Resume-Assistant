@@ -27,6 +27,8 @@ export const config = {
   anthropicParseModel: env.ANTHROPIC_PARSE_MODEL || 'claude-haiku-5-5',
   // Request body size for JSON APIs. File uploads go through multer, not this.
   jsonLimit: '1mb',
+  // Built frontend (frontend/dist) to serve alongside the API, if set.
+  staticDir: env.STATIC_DIR || '',
 };
 
 // Problems that should stop the server (errors) or just be pointed out (warnings).
